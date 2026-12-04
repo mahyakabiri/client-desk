@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth/dal";
 import { store } from "@/lib/data";
 import { computeProjectProgress } from "@/lib/domain/stats";
 import { ProjectForm } from "@/components/app/project-form";
+import { FREE_PLAN_PROJECT_LIMIT } from "@/lib/domain/types";
 
 function formatUsd(cents: number): string {
   return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -58,7 +59,11 @@ async function ProjectsList() {
         <tbody>
           {projects.map((project) => (
             <tr key={project.id} className="border-t border-border">
-              <td className="px-6 py-3 font-medium">{project.name}</td>
+              <td className="px-6 py-3 font-medium">
+                <Link href={`/app/projects/${project.id}`} className="hover:underline">
+                  {project.name}
+                </Link>
+              </td>
               <td className="px-6 py-3 text-muted-foreground">{clientsById.get(project.clientId)?.name ?? "—"}</td>
               <td className="px-6 py-3 text-muted-foreground">{formatUsd(project.budgetCents)}</td>
               <td className="px-6 py-3 text-muted-foreground">{computeProjectProgress(tasks, project.id)}%</td>
@@ -75,12 +80,25 @@ async function ProjectsList() {
 
 async function NewProjectCard() {
   const user = await requireUser();
-  const clients = await store.listClients(user.orgId);
+  const [clients, projects, org] = await Promise.all([
+    store.listClients(user.orgId),
+    store.listProjects(user.orgId),
+    store.findOrgById(user.orgId),
+  ]);
+  const atFreeLimit = org?.plan !== "pro" && projects.length >= FREE_PLAN_PROJECT_LIMIT;
 
   return (
     <Card>
       <h2 className="mb-4 font-semibold">Add a project</h2>
-      {clients.length === 0 ? (
+      {atFreeLimit ? (
+        <p className="text-sm text-muted-foreground">
+          You&apos;ve used all {FREE_PLAN_PROJECT_LIMIT} projects on the Free plan.{" "}
+          <Link href="/app/billing" className="underline">
+            Upgrade to Pro
+          </Link>{" "}
+          for unlimited projects.
+        </p>
+      ) : clients.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           <Link href="/app/clients" className="underline">
             Add a client first

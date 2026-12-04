@@ -67,7 +67,11 @@ async function DashboardContent() {
             <tbody>
               {projects.map((project) => (
                 <tr key={project.id} className="border-t border-border">
-                  <td className="px-6 py-3 font-medium">{project.name}</td>
+                  <td className="px-6 py-3 font-medium">
+                    <Link href={`/app/projects/${project.id}`} className="hover:underline">
+                      {project.name}
+                    </Link>
+                  </td>
                   <td className="px-6 py-3 text-muted-foreground">
                     {clientsById.get(project.clientId)?.name ?? "—"}
                   </td>

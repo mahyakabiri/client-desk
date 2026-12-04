@@ -2,25 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, FolderKanban, Users } from "lucide-react";
+import { LayoutDashboard, FolderKanban, Users, CreditCard } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const NAV_ITEMS = [
   { href: "/app", label: "Dashboard", icon: LayoutDashboard },
   { href: "/app/projects", label: "Projects", icon: FolderKanban },
   { href: "/app/clients", label: "Clients", icon: Users },
+  { href: "/app/billing", label: "Billing", icon: CreditCard },
 ] as const;
 
-export function Sidebar() {
-  const pathname = usePathname();
-
+function NavLinks({ isActive }: { isActive: (href: string) => boolean }) {
   return (
     <nav className="flex flex-col gap-1">
       <Link href="/" className="mb-6 px-2 text-lg font-semibold">
         ClientDesk
       </Link>
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = href === "/app" ? pathname === "/app" : pathname.startsWith(href);
+        const active = isActive(href);
         return (
           <Link
             key={href}
@@ -38,4 +37,20 @@ export function Sidebar() {
       })}
     </nav>
   );
+}
+
+/**
+ * `usePathname()` can't be resolved at prerender time on a route with no
+ * `generateStaticParams` (e.g. `/app/projects/[projectId]`), so this must sit
+ * behind a <Suspense> boundary in the layout. {@link SidebarFallback} renders
+ * the same links without highlighting, so that boundary has no visible flash
+ * on the static sibling routes where the pathname is already known.
+ */
+export function Sidebar() {
+  const pathname = usePathname();
+  return <NavLinks isActive={(href) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href))} />;
+}
+
+export function SidebarFallback() {
+  return <NavLinks isActive={() => false} />;
 }
