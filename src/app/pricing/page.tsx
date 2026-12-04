@@ -6,7 +6,11 @@ import { FREE_PLAN_PROJECT_LIMIT } from "@/lib/domain/types";
 
 export default function PricingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center gap-10 px-6 py-20">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center gap-10 px-6 py-20"
+    >
       <div className="text-center">
         <h1 className="text-3xl font-semibold tracking-tight">Simple pricing</h1>
         <p className="mt-2 text-muted-foreground">Start free. Upgrade when you outgrow it.</p>

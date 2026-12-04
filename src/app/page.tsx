@@ -4,7 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AuthNav, AuthNavFallback } from "@/components/marketing/auth-nav";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { demoAction } from "@/app/actions/auth";
+import { FOCUS_RING } from "@/lib/a11y";
 
 export default function Home() {
   return (
@@ -12,16 +14,24 @@ export default function Home() {
       <header className="flex items-center justify-between border-b border-border px-6 py-4">
         <span className="text-lg font-semibold">ClientDesk</span>
         <nav className="flex items-center gap-6">
-          <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground">
+          <Link
+            href="/pricing"
+            className={`text-sm font-medium text-muted-foreground hover:text-foreground ${FOCUS_RING}`}
+          >
             Pricing
           </Link>
+          <ThemeToggle />
           <Suspense fallback={<AuthNavFallback />}>
             <AuthNav />
           </Suspense>
         </nav>
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-24 text-center">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-24 text-center"
+      >
         <Badge variant="primary">Multi-tenant workspace</Badge>
         <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance">
           Client projects, without the chaos.

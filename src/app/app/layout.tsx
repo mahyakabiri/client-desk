@@ -13,7 +13,9 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
           <SidebarAccount />
         </Suspense>
       </aside>
-      <main className="flex-1 px-8 py-8">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 px-8 py-8">
+        {children}
+      </main>
     </div>
   );
 }
