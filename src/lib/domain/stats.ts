@@ -30,6 +30,13 @@ export function computeDashboardStats(projects: readonly Project[], tasks: reado
   };
 }
 
+/** Percentage of a single project's tasks marked done, for the projects table. */
+export function computeProjectProgress(tasks: readonly Task[], projectId: string): number {
+  const projectTasks = tasks.filter((t) => t.projectId === projectId);
+  if (projectTasks.length === 0) return 0;
+  return Math.round((projectTasks.filter((t) => t.status === "done").length / projectTasks.length) * 100);
+}
+
 /**
  * Daily count of tasks completed over the trailing 14 days (oldest first),
  * keyed by UTC calendar day, for the zero-JS dashboard chart.

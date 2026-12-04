@@ -2,17 +2,23 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { AuthNav, AuthNavFallback } from "@/components/marketing/auth-nav";
+import { demoAction } from "@/app/actions/auth";
 
 export default function Home() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="flex items-center justify-between border-b border-border px-6 py-4">
         <span className="text-lg font-semibold">ClientDesk</span>
-        <Suspense fallback={<AuthNavFallback />}>
-          <AuthNav />
-        </Suspense>
+        <nav className="flex items-center gap-6">
+          <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground">
+            Pricing
+          </Link>
+          <Suspense fallback={<AuthNavFallback />}>
+            <AuthNav />
+          </Suspense>
+        </nav>
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-24 text-center">
@@ -28,8 +34,16 @@ export default function Home() {
             Every organization&apos;s data is isolated. Sign up, log in, or open a private demo workspace with one
             click.
           </p>
-          <Link href="/signup" className={buttonVariants({ variant: "primary", className: "mt-4 w-full" })}>
-            Try the live demo
+          <form action={demoAction} className="mt-4">
+            <Button type="submit" className="w-full">
+              Try the live demo
+            </Button>
+          </form>
+          <Link
+            href="/signup"
+            className={buttonVariants({ variant: "outline", className: "mt-2 w-full" })}
+          >
+            Create an account
           </Link>
         </Card>
       </main>

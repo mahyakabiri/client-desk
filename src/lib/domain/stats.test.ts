@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeDashboardStats, computeThroughput } from "./stats";
+import { computeDashboardStats, computeProjectProgress, computeThroughput } from "./stats";
 import type { Project, Task } from "./types";
 
 function makeProject(id: string, budgetCents: number): Project {
@@ -58,6 +58,29 @@ describe("computeDashboardStats", () => {
     const stats = computeDashboardStats(projects, tasks);
     expect(stats.completionRate).toBe(100);
     expect(stats.openTasks).toBe(0);
+  });
+});
+
+describe("computeProjectProgress", () => {
+  it("computes the percentage of a project's tasks that are done", () => {
+    const tasks = [
+      makeTask("t1", "p1", "done"),
+      makeTask("t2", "p1", "done"),
+      makeTask("t3", "p1", "todo"),
+      makeTask("t4", "p1", "todo"),
+    ];
+
+    expect(computeProjectProgress(tasks, "p1")).toBe(50);
+  });
+
+  it("ignores tasks belonging to other projects", () => {
+    const tasks = [makeTask("t1", "p1", "done"), makeTask("t2", "p2", "todo")];
+
+    expect(computeProjectProgress(tasks, "p1")).toBe(100);
+  });
+
+  it("returns 0 when the project has no tasks", () => {
+    expect(computeProjectProgress([], "p1")).toBe(0);
   });
 });
 
